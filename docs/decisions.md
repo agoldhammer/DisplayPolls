@@ -821,6 +821,24 @@ pre-emptive `/login` on con1 a day or two before should avoid it. A third
 failure on that date would confirm the cycle; one well off it would mean it
 is something else.
 
+**2026-10-30 — Third shared-refresh-token failure, 30 days after the second.**
+Same signature again: all four 00:15-00:30 EDT runs logged only
+`Failed to authenticate: OAuth session expired and could not be refreshed`
+and `exit code: 1`, then sent their emails — which, having no `STATUS:` line
+to report, arrived with the wrapper's "no status reported, check log"
+subject. That subject is the cue for this failure mode. Fixed the same way:
+interactive `/login` in a Claude Code session on con1 (`vmi2124707`,
+`/var/www/pollsite` present), rewriting `~/.claude/.credentials.json` at
+06:42 EDT; the failed runs' stamps were already past the 6h guard, so
+`poll-update-catchup.sh --now` ran straight away (06:44-06:52 EDT): italpolls
+`STATUS: UPDATED`, frelec, gerelec, ukpolls `STATUS: NO CHANGE`, all four
+emails sent, no `.send_failed` markers.
+**The 28-day cycle is not confirmed.** The token outlived the predicted
+2026-10-28 by two days: 09-02 → 09-30 → 10-30 is 28 then 30 days. So it is
+roughly monthly rather than a fixed 28 days. A pre-emptive `/login` on con1
+about 25 days after the last one (next: around **2026-11-24**) should still
+get ahead of it.
+
 ## Server, nginx, and deploy
 
 con1 (Ubuntu 22.04, nginx, public IP 154.38.179.84) serves four vhosts:
