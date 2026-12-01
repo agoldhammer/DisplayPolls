@@ -631,6 +631,44 @@ third one. For every untagged institute that selection gives exactly what the
 old `groupby().last()` gave (checked across the 90-day window). It also
 avoids the per-column backfill that `.last()` caused in UKPolls on 2026-08-09.
 
+**2026-12-01 — Per-scenario sub-samples are recorded as the whole-panel
+sample** (`frelec ad6e684`, `scripts a6689a0`)
+This morning's frelec run stopped with NEEDS ATTENTION. Malopedia's revisions
+241812377 and 241814894 (2026-11-30) replaced the single sample of YouGov
+12–17 novembre (952) and Elabe 12–13 novembre (1500) with one sub-sample per
+scenario (626–644 and 1028–1076). The edits are sourced: each hypothesis was
+asked of part of the panel. The sample cell also stopped rowspanning the poll,
+so each further scenario row now opens with its own sample cell. The
+percentages did not change. The second-round rows of those two polls and of
+Harris 18–19 novembre (2088 → 1208) were switched to per-match-up sub-samples
+too.
+
+`pollster`/`date`/`sample` is the poll key that `visualize_polls.py` averages
+on, so taking the sub-samples would have split each poll into one "poll" per
+scenario. **The owner directed keeping 952 and 1500 for every scenario.** They
+are the whole-panel sizes (the sub-samples add up to far more, so they
+overlap), which is what the institutes publish as the poll's sample and what
+we recorded before. Sample is only the key; it weights nothing, so the charts
+are unaffected. The rule extends to the second round, where sample is pure
+metadata: Harris's rows stay at 2088.
+
+As with the OpinionWay-1/-2 tags, **the rule lives in the parser, not the
+CSV**, because every run diffs a fresh parse. `parse_table` reads the per-row
+sample cells so values stay in their columns. `POOLED_SAMPLES` maps
+(pollster, date) to the whole-panel figure for every such poll. A poll with
+sub-samples and no entry is parsed with its largest sub-sample as a stand-in,
+and stderr says so. The prompt tells the run to stop rather than commit that,
+because the real figure has to come from the institute's report or the
+commission's notice, not from the page.
+
+Same commit, from the same run: `HEADER_NAME_RE` now accepts a plain-text party
+(`<small>(LFH)</small>`), so Villepin's Octobre–décembre column parses as
+`Villepin_LFH` again instead of a garbled key. `POLLSTER_ALIASES` folds the
+standing "OpinonWay" typo and the new "Cluster 17" spelling onto the
+committed names. That renamed the one 2024 "Cluster 17" second-round row,
+and the exclusion key now matches it. The held-back Cluster17 poll of 24–26
+novembre (n=1534, five scenarios, each summing to 100) went in with it.
+
 ## Cron schedule and the update pipeline
 
 The daily update of the four poll repos (frelec, GerElec, ItalPolls, UKPolls,
