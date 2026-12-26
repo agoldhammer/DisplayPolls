@@ -877,6 +877,26 @@ roughly monthly rather than a fixed 28 days. A pre-emptive `/login` on con1
 about 25 days after the last one (next: around **2026-11-24**) should still
 get ahead of it.
 
+**2026-12-26 — Cron runs now use a long-lived token, not the interactive
+login** (`scripts 88dc6bc`)
+All four 2026-12-25 runs (23:15-23:30 EST) failed at auth again, now worded
+`this login reached its time limit and cannot be renewed`. After a fresh login
+at 08:23 EST, `poll-update-catchup.sh --now` ran 08:24-08:29: frelec
+`STATUS: UPDATED` (one cosmetic note change), the other three `NO CHANGE`.
+The interactive login keeps lapsing, so renewing it on a calendar only works if
+someone remembers. The error message itself recommends `claude setup-token` for
+unattended jobs, so `poll-update-run.sh` now reads that token from
+`~/CLAUDE_CODE_OAUTH_TOKEN` (mode 0600, outside every repo) and exports it as
+`CLAUDE_CODE_OAUTH_TOKEN` for the `claude` call only. This supersedes the
+pre-emptive `/login` advice above, and con1's cron no longer depends on the
+refresh token shared with the workstation. Tested through the wrapper with an
+empty `CLAUDE_CONFIG_DIR`, so the ordinary login could not mask a bad token.
+**If the file is missing or empty** the run logs a `WARNING` and falls back to
+the interactive login. A token that is present but expired or revoked does
+**not** fall back: the run fails at auth. The fix is then to run
+`claude setup-token` on con1 and replace the file's contents; `/login` alone
+will not help.
+
 ## Server, nginx, and deploy
 
 con1 (Ubuntu 22.04, nginx, public IP 154.38.179.84) serves four vhosts:
